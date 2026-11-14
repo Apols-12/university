@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body style="margin:0;padding:0;background:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#17212b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f8;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
+          <tr><td style="background:#0b6b53;padding:24px 32px;color:#ffffff;font-size:22px;font-weight:bold;">KamerPapers</td></tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 16px;font-size:24px;">Your submission needs changes</h1>
+              <p style="margin:0 0 16px;line-height:1.6;">Hi <span th:text="${fullName}">Author</span>,</p>
+              <p style="margin:0 0 16px;line-height:1.6;"><strong th:text="${documentTitle}">Document</strong> was not published yet.</p>
+              <div style="background:#fff7ed;border-left:4px solid #f59e0b;padding:16px;margin:0 0 24px;line-height:1.6;">
+                <span th:text="${reason}">Reason</span>
+              </div>
+              <p style="margin:0 0 24px;line-height:1.6;">Update the document and it will return to the review queue.</p>
+              <p style="margin:0;">
+                <a th:href="${documentsUrl}" style="display:inline-block;background:#0b6b53;color:#ffffff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:bold;">Edit my documents</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

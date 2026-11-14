@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-kamerpapers}
+      POSTGRES_USER: ${DB_USER:-kamerpapers}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kamerpapers}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-kamerpapers} -d ${DB_NAME:-kamerpapers}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 ${S3_ACCESS_KEY:-minioadmin} ${S3_SECRET_KEY:-minioadmin}; do
+        echo 'waiting for minio'; sleep 2;
+      done;
+      mc mb --ignore-existing local/${S3_BUCKET:-kamerpapers};
+      mc anonymous set none local/${S3_BUCKET:-kamerpapers};
+      echo 'bucket ready';
+      "
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      mailhog:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-kamerpapers}
+      DB_USER: ${DB_USER:-kamerpapers}
+      DB_PASSWORD: ${DB_PASSWORD:-kamerpapers}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-5f4dcc3b5aa765d61d8327deb882cf99}
+      TOKEN_PEPPER: ${TOKEN_PEPPER:-dev-only-token-pepper-change-me}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_BUCKET: ${S3_BUCKET:-kamerpapers}
+      S3_PATH_STYLE: "true"
+      S3_CREATE_BUCKET: "false"
+      MAIL_HOST: mailhog
+      MAIL_PORT: "1025"
+      MAIL_ENABLED: "true"
+      FLW_PUBLIC_KEY: ${FLW_PUBLIC_KEY:-}
+      FLW_SECRET_KEY: ${FLW_SECRET_KEY:-}
+      FLW_WEBHOOK_SECRET_HASH: ${FLW_WEBHOOK_SECRET_HASH:-}
+      FLW_REDIRECT_URL: ${FLW_REDIRECT_URL:-http://localhost:5173/payment/callback}
+      FLW_TRANSFER_ENABLED: ${FLW_TRANSFER_ENABLED:-true}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-Platform Admin}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+  minio:

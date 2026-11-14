@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body style="margin:0;padding:0;background:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#17212b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f8;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
+          <tr>
+            <td style="background:#0b6b53;padding:24px 32px;color:#ffffff;font-size:22px;font-weight:bold;">KamerPapers</td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 16px;font-size:24px;">Your document is ready</h1>
+              <p style="margin:0 0 16px;line-height:1.6;">Hi <span th:text="${buyerName}">Student</span>,</p>
+              <p style="margin:0 0 20px;line-height:1.6;">Payment confirmed. You now have permanent access to:</p>
+              <table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 24px;">
+                <tr>
+                  <td style="padding:12px 0;border-bottom:1px solid #e6ebef;" th:text="${documentTitle}">Document title</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 0;border-bottom:1px solid #e6ebef;color:#5b6570;">
+                    <span th:text="${courseCode}">CSC 301</span> · <span th:text="${amountXaf}">500</span> XAF
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 24px;">
+                <a th:href="${libraryUrl}" style="display:inline-block;background:#0b6b53;color:#ffffff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:bold;">Open my library</a>
+              </p>
+              <p style="margin:0;line-height:1.6;color:#5b6570;font-size:14px;">
+                Keep this email as your receipt. Purchase reference:
+                <span th:text="${purchaseId}">00000000-0000-0000-0000-000000000000</span>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
