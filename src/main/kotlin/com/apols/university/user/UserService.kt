@@ -4,7 +4,7 @@ import com.apols.university.audit.AuditService
 import com.apols.university.common.error.ApiException
 import com.apols.university.common.error.ErrorCode
 import com.apols.university.config.AppProperties
-import com.apols.university.document.storage.S3StorageService
+import com.apols.university.document.storage.StorageService
 import com.apols.university.user.dto.AvatarResponse
 import com.apols.university.user.dto.ProfileResponse
 import com.apols.university.user.dto.UpdateProfileRequest
@@ -17,7 +17,7 @@ import java.util.UUID
 @Service
 class UserService(
     private val userRepository: UserRepository,
-    private val storage: S3StorageService,
+    private val storage: StorageService,
     private val imageService: ImageService,
     private val auditService: AuditService,
     private val properties: AppProperties,

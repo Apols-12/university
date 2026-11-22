@@ -46,9 +46,9 @@ data class AppProperties(
         val accessTokenTtl: Duration = Duration.ofMinutes(15),
         val refreshTokenTtl: Duration = Duration.ofDays(30),
         @field:NotBlank
-        val issuer: String = "kamerpapers",
+        val issuer: String = "universitypapers",
         @field:NotBlank
-        val audience: String = "kamerpapers-api",
+        val audience: String = "university-api",
         @field:NotBlank
         val tokenPepper: String = "",
         @field:Min(1)
@@ -147,8 +147,8 @@ data class AppProperties(
     )
 
     data class BootstrapAdmin(
-        val email: String = "",
-        val password: String = "",
+        val email: String = "apolsng4@gmail.com",
+        val password: String = "apols123@@@@",
         val fullName: String = "Platform Admin",
     )
 }

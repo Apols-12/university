@@ -88,7 +88,7 @@ class AuthService(
             subject = "Verify your University papers email",
             template = "templates/email/verify-email",
             urlVariable = "verificationUrl",
-            url = "${properties.baseUrl.trimEnd('/')}/verify-email?token=",
+            url = "${properties.baseUrl.trimEnd('/')}/api/v1/auth/verify-email?token=",
         )
         auditService.record(
             actor = user,
@@ -254,7 +254,7 @@ class AuthService(
                 subject = "Reset your KamerPapers password",
                 template = "templates/email/reset-password",
                 urlVariable = "resetUrl",
-                url = "${properties.frontendUrl.trimEnd('/')}/reset-password?token=",
+                url = "${properties.frontendUrl.trimEnd('/')}/api/v1/auth/reset-password?token=",
                 extraVariables = mapOf("expiresMinutes" to PASSWORD_RESET_TTL.toMinutes()),
             )
         }
@@ -313,7 +313,7 @@ class AuthService(
             subject = "Confirm your new KamerPapers email",
             template = "templates/email/verify-email-change",
             urlVariable = "verificationUrl",
-            url = "${properties.frontendUrl.trimEnd('/')}/verify-email?token=",
+            url = "${properties.frontendUrl.trimEnd('/')}/api/v1/auth/verify-email?token=",
         )
         auditService.record(
             actor = user,
@@ -439,7 +439,7 @@ class AuthService(
             subject = "Verify your KamerPapers email",
             template = "templates/email/verify-email",
             urlVariable = "verificationUrl",
-            url = "${properties.baseUrl.trimEnd('/')}/verify-email?token=",
+            url = "${properties.baseUrl.trimEnd('/')}/api/v1/auth/verify-email?token=",
         )
     }
 
@@ -460,7 +460,7 @@ class AuthService(
             ipAddress = ipAddress?.take(64),
             userAgent = userAgent?.take(64)
         )
-        refreshTokenRepository.save(refresh)
+        val refreshToken = refreshTokenRepository.save(refresh)
         return IssuedSession(
             response = AuthResponse(
                 accessToken = access.token,
@@ -468,7 +468,7 @@ class AuthService(
                 expiresInSeconds = access.expiresInSeconds,
                 user = UserSummary.from(user),
             ),
-            refreshTokenId = refresh.id!!,
+            refreshTokenId = refreshToken.id!!,
         )
     }
 

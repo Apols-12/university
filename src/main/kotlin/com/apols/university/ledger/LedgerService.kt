@@ -25,7 +25,7 @@ class LedgerService(
     @Transactional
     fun recordSale(purchase: Purchase) {
         val document = documentRepository.findById(purchase.documentId) ?: error("Purchase has no document")
-        val author = userRepository.findById(purchase.buyerId) ?: error("Document has no author")
+        val author = userRepository.findById(document.authorId) ?: error("Document has no author")
 
         record(
             author = author,

@@ -33,7 +33,7 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-@SpringBootTest
+@SpringBootTest(properties = ["app.revenue.min-payout-xaf=350"])
 @ActiveProfiles("h2")
 @Transactional
 @Import(PaymentFlowTest.FakeFlutterwaveConfig::class)
@@ -191,7 +191,8 @@ class PaymentFlowTest {
 
     @TestConfiguration
     class FakeFlutterwaveConfig {
-        @Autowired(required = true)
-        val fakeFlutterwaveClient = FakeFlutterwaveClient()
+        @Bean
+        @Primary
+        fun fakeFlutterwaveClient(): FakeFlutterwaveClient = FakeFlutterwaveClient()
     }
 }

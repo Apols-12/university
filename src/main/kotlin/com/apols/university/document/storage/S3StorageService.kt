@@ -5,6 +5,7 @@ import com.apols.university.common.error.ErrorCode
 import com.apols.university.config.AppProperties
 import jakarta.annotation.PostConstruct
 import org.slf4j.LoggerFactory
+import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider
@@ -27,9 +28,10 @@ import java.time.Duration
 import java.util.UUID
 
 @Service
+@Profile("!h2")
 class S3StorageService(
     private val properties: AppProperties,
-) {
+) : StorageService {
     private val log = LoggerFactory.getLogger(javaClass)
     private val config = properties.storage
     private val s3: S3Client
@@ -92,7 +94,7 @@ class S3StorageService(
         log.info("Created object-storage bucket {}", config.bucket)
     }
 
-    open fun put(key: String, bytes: ByteArray, contentType: String) {
+    override fun put(key: String, bytes: ByteArray, contentType: String) {
         requireEnabled()
         s3.putObject(
             PutObjectRequest.builder()
@@ -105,14 +107,14 @@ class S3StorageService(
         )
     }
 
-    open fun get(key: String): ByteArray {
+    override fun get(key: String): ByteArray {
         requireEnabled()
         return s3.getObjectAsBytes(
             GetObjectRequest.builder().bucket(config.bucket).key(key).build(),
         ).asByteArray()
     }
 
-    open fun delete(key: String) {
+    override fun delete(key: String) {
         if (!config.enabled) return
         try {
             s3.deleteObject(DeleteObjectRequest.builder().bucket(config.bucket).key(key).build())
@@ -121,12 +123,12 @@ class S3StorageService(
         }
     }
 
-    open fun presignGet(
+    override fun presignGet(
         key: String,
         fileName: String,
         contentType: String,
-        inline: Boolean = false,
-        ttl: Duration = config.presignTtl,
+        inline: Boolean,
+        ttl: Duration,
     ): String {
         requireEnabled()
         val safeName = fileName
@@ -149,12 +151,12 @@ class S3StorageService(
         return presigner.presignGetObject(presignRequest).url().toString()
     }
 
-    open fun documentKey(authorId: UUID, documentId: UUID): String =
+    override fun documentKey(authorId: UUID, documentId: UUID): String =
         "documents/$authorId/$documentId.pdf"
 
-    open fun previewKey(documentId: UUID): String = "previews/$documentId.pdf"
+    override fun previewKey(documentId: UUID): String = "previews/$documentId.pdf"
 
-    fun avatarKey(userId: UUID): String = "avatars/$userId.jpg"
+    override fun avatarKey(userId: UUID): String = "avatars/$userId.jpg"
 
     private fun requireEnabled() {
         if (!config.enabled) {
@@ -162,4 +164,3 @@ class S3StorageService(
         }
     }
 }
-

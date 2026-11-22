@@ -8,10 +8,10 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.plus
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
-import org.jetbrains.exposed.v1.jdbc.upsert
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.UUID
@@ -61,7 +61,7 @@ class RefreshTokenRepositoryImpl : RefreshTokenRepository {
         refreshToken: RefreshToken
     ): RefreshToken =
         transaction {
-            RefreshTokenTable.upsert(where = { RefreshTokenTable.id eq refreshToken.id }) {
+            val id = RefreshTokenTable.insert {
                 it[userId] = refreshToken.userId
 
                 it[tokenHash] = refreshToken.tokenHash
@@ -79,9 +79,9 @@ class RefreshTokenRepositoryImpl : RefreshTokenRepository {
                 it[ipAddress] = refreshToken.ipAddress
 
                 it[version] = refreshToken.version
-            }
+            }[RefreshTokenTable.id].value
 
-            refreshToken
+            RefreshTokenTable.selectAll().where { RefreshTokenTable.id eq id }.single().toRefreshToken()
         }
 
     override fun update(

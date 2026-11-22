@@ -10,7 +10,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
+import java.time.Duration
 import java.util.UUID
+import org.springframework.context.annotation.Profile
 
 interface StorageService {
 
@@ -33,6 +35,7 @@ interface StorageService {
         fileName: String,
         contentType: String,
         inline: Boolean = false,
+        ttl: Duration = Duration.ofMinutes(10),
     ): String
 
     fun documentKey(
@@ -50,6 +53,7 @@ interface StorageService {
 }
 
 @Service
+@Profile("h2")
 class LocalStorageService(
     private val properties: AppProperties,
 ) : StorageService {
@@ -150,6 +154,7 @@ class LocalStorageService(
         fileName: String,
         contentType: String,
         inline: Boolean,
+        ttl: Duration,
     ): String {
 
         return "${properties.storage.publicUrl}/$key"

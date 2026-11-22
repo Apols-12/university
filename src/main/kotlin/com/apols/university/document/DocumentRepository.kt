@@ -251,6 +251,9 @@ class DocumentRepositoryImpl : DocumentRepository {
                 it[rejectionReason] =
                     document.rejectionReason
 
+                it[publishedAt] =
+                    document.publishedAt
+
                 it[tags] =
                     document.tags
 

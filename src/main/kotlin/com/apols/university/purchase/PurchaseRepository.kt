@@ -27,7 +27,7 @@ interface PurchaseRepository {
 
     fun save(
         purchase: Purchase
-    )
+    ): Purchase
 
     fun update(
         purchase: Purchase
@@ -119,9 +119,9 @@ class PurchaseRepositoryImpl : PurchaseRepository {
 
     override fun save(
         purchase: Purchase
-    ) {
+    ): Purchase =
         transaction {
-            PurchaseTable.insert {
+            val id = PurchaseTable.insert {
                 it[buyerId] =
                     EntityID(
                         purchase.buyerId,
@@ -177,9 +177,13 @@ class PurchaseRepositoryImpl : PurchaseRepository {
 
                 it[version] =
                     purchase.version
-            }
+            }[PurchaseTable.id].value
+
+            PurchaseTable.selectAll()
+                .where { PurchaseTable.id eq id }
+                .single()
+                .toPurchase()
         }
-    }
 
     override fun update(
         purchase: Purchase

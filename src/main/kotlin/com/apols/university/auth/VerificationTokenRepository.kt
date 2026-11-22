@@ -67,8 +67,7 @@ class VerificationTokenRepositoryImpl : VerificationTokenRepository {
         token: VerificationToken,
     ): VerificationToken =
         transaction {
-
-            VerificationTokenTable.insert {
+            val id = VerificationTokenTable.insert {
                 it[userId] = EntityID(
                     token.userId,
                     UserTable,
@@ -77,9 +76,8 @@ class VerificationTokenRepositoryImpl : VerificationTokenRepository {
                 it[tokenHash] = token.tokenHash
                 it[expiresAt] = token.expiresAt
                 it[usedAt] = token.usedAt
-            }
-
-            token
+            }[VerificationTokenTable.id].value
+            VerificationTokenTable.selectAll().where { VerificationTokenTable.id eq id }.single().toVerificationToken()
         }
 
     override fun update(token: VerificationToken): VerificationToken = transaction {

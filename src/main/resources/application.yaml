@@ -99,8 +99,8 @@ springdoc:
     tags-sorter: alpha
 
 app:
-  base-url: ${APP_BASE_URL:http://localhost:8080}
-  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  base-url: ${APP_BASE_URL:http://192.168.1.182:8080}
+  frontend-url: ${FRONTEND_URL:http://192.168.1.182:3000}
   security:
     jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-5f4dcc3b5aa765d61d8327deb882cf99}
     access-token-ttl: ${ACCESS_TOKEN_TTL:PT15M}
@@ -159,6 +159,6 @@ app:
     max-attempts: ${MAIL_MAX_ATTEMPTS:5}
     dispatch-interval-ms: ${MAIL_DISPATCH_INTERVAL_MS:5000}
   bootstrap-admin:
-    email: ${BOOTSTRAP_ADMIN_EMAIL:}
-    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:apolsng4@gmail.com}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:apols123@@@@}
     full-name: ${BOOTSTRAP_ADMIN_NAME:Platform Admin}

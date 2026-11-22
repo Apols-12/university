@@ -29,7 +29,7 @@ object DocumentTable: UUIDTable("document") {
     val ratingSum = long("rating_sum").clientDefault { 0 }
     val ratingCount = long("rating_count").clientDefault { 0 }
     val createdAt = timestamp("created_at").clientDefault { Instant.now() }
-    val publishedAt = timestamp("published_At").clientDefault { Instant.now() }
+    val publishedAt = timestamp("published_At").nullable()
     val tags = text("tags")
     val version = long("version").clientDefault { 0L }
 }

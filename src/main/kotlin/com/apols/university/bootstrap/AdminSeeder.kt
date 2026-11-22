@@ -19,17 +19,16 @@ class AdminSeeder(
     private val properties: AppProperties,
     private val userRepository: UserRepository,
     private val passwordEncoder: PasswordEncoder,
-) : ApplicationRunner {
+) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional
-    override fun run(args: ApplicationArguments) {
+    fun run() {
         val config = properties.bootstrapAdmin
         if (config.email.isBlank() && config.password.isBlank()) {
             if (userRepository.countByRole(Role.ADMIN) == 0L) {
                 log.warn("No administrator exists. Set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD once.")
             }
-            return
         }
         if (config.email.isBlank() || config.password.isBlank()) {
             throw IllegalStateException("Both BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD must be set.")

@@ -13,7 +13,6 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
-import org.jetbrains.exposed.v1.jdbc.upsert
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -184,7 +183,6 @@ class UserRepositoryImpl : UserRepository {
     override fun countByRole(
         role: Role
     ): Long = transaction {
-
         UserTable
             .selectAll()
             .where { UserTable.role eq role }

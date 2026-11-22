@@ -99,32 +99,32 @@ class PaymentService(
             txRef = newTxRef(),
             checkOutExpiredAt = now.plus(properties.flutterwave.checkoutTtl)
         )
-        purchaseRepository.save(purchase)
+        val savedPurchase = purchaseRepository.save(purchase)
 
         val checkoutUrl = flutterwaveClient.createCheckout(
             FlutterwaveCheckoutCommand(
-                txRef = purchase.txRef,
-                amountXaf = purchase.amountXaf,
+                txRef = savedPurchase.txRef,
+                amountXaf = savedPurchase.amountXaf,
                 customerEmail = buyer.email,
                 customerName = buyer.fullName,
                 customerPhone = request.phoneNumber ?: buyer.phone,
                 documentId = document.id.toString(),
-                purchaseId = purchase.id.toString(),
+                purchaseId = savedPurchase.id.toString(),
                 buyerId = buyer.id.toString(),
                 documentTitle = document.title,
                 redirectUrl = properties.flutterwave.redirectUrl,
                 paymentOptions = properties.flutterwave.paymentOptions,
             ),
         )
-        purchaseRepository.update(purchase.copy(checkOutUrl = checkoutUrl))
+        purchaseRepository.update(savedPurchase.copy(checkOutUrl = checkoutUrl))
         auditService.record(
             actor = buyer,
             action = "CHECKOUT_INITIATED",
             entityType = "PURCHASE",
-            entityId = purchase.id,
-            details = mapOf("documentId" to document.id.toString(), "amountXaf" to purchase.amountXaf),
+            entityId = savedPurchase.id,
+            details = mapOf("documentId" to document.id.toString(), "amountXaf" to savedPurchase.amountXaf),
         )
-        return purchase.toCheckoutResponse()
+        return savedPurchase.copy(checkOutUrl = checkoutUrl).toCheckoutResponse()
     }
 
     @Transactional(readOnly = true)

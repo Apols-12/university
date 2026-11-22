@@ -85,6 +85,7 @@ class DocumentService(
                 academicYear = request.academicYear.trim(),
                 semester = request.semester,
                 priceXaf = request.priceXaf,
+                objectKey = objectKey,
                 previewKey = previewKey,
                 fileSizeBytes = pdf.sizeBytes,
                 pageCount = pdf.pageCount,
@@ -92,14 +93,14 @@ class DocumentService(
                 status = DocumentStatus.PENDING_REVIEW
             )
 
-            documentRepository.save(document)
+            val savedDocument = documentRepository.save(document)
             auditService.record(
                 actor = author,
                 action = "DOCUMENT_SUBMITTED",
                 entityType = "DOCUMENT",
-                entityId = document.id,
+                entityId = savedDocument.id,
             )
-            return toDetail(document, principal, purchased = false)
+            return toDetail(savedDocument, principal, purchased = false)
         } catch (ex: Exception) {
             storage.delete(objectKey)
             storage.delete(previewKey)
@@ -362,7 +363,12 @@ class DocumentService(
         if (userRepository.findById(document.authorId)?.status != UserStatus.ACTIVE) {
             throw ConflictException("The author's account is not active.")
         }
-        documentRepository.update(document.copy(status = DocumentStatus.PUBLISHED, rejectionReason = null, publishedAt = Instant.now(clock)))
+        val published = document.copy(
+            status = DocumentStatus.PUBLISHED,
+            rejectionReason = null,
+            publishedAt = Instant.now(clock),
+        )
+        documentRepository.update(published)
         userRepository.findById(document.authorId)?.let { author ->
             emailOutbox.enqueue(
                 toEmail = author.email,
@@ -381,7 +387,7 @@ class DocumentService(
             entityType = "DOCUMENT",
             entityId = document.id,
         )
-        return toDetail(document, admin, purchased = false)
+        return toDetail(published, admin, purchased = false)
     }
 
     @Transactional

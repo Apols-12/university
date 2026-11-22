@@ -56,7 +56,7 @@ class PayoutService(
             )
         }
         if (payoutRepository.existsByAuthorIdAndStatusIn(
-                author.id!!,
+                author.id,
                 listOf(PayoutStatus.PENDING, PayoutStatus.PROCESSING),
             )
         ) {
@@ -83,16 +83,17 @@ class PayoutService(
             providerReference = "PAYOUT-${UUID.randomUUID()}"
 
         )
-        payoutRepository.save(payout)
-        ledgerService.reservePayout(payout)
+        val payoutId = payoutRepository.save(payout)
+        val savedPayout = payout.copy(id = payoutId)
+        ledgerService.reservePayout(savedPayout)
         auditService.record(
             actor = author,
             action = "PAYOUT_REQUESTED",
             entityType = "PAYOUT",
-            entityId = payout.id,
+            entityId = savedPayout.id,
             details = mapOf("amountXaf" to payout.amountXaf, "network" to payout.network.name),
         )
-        return toResponse(payout)
+        return toResponse(savedPayout)
     }
 
     @Transactional(readOnly = true)
@@ -124,7 +125,6 @@ class PayoutService(
             throw ConflictException("Only pending payouts can be approved.")
         }
         val reviewer = actingUser(admin)
-        payoutRepository.update(payout.copy(status = PayoutStatus.PROCESSING, reviewedBy = reviewer.id, reviewedAt = Instant.now(clock) ))
 
         if (!properties.flutterwave.transferEnabled) {
             val reference = request.providerReference?.trim()
@@ -132,16 +132,17 @@ class PayoutService(
                     ErrorCode.BAD_REQUEST,
                     "Automated transfers are disabled; provide the mobile-money transfer reference.",
                 )
-            markPaid(payout, reference)
-            return toResponse(payout)
+            markPaid(lock(payoutId), reference)
+            return toResponse(lock(payoutId))
         }
 
         if (request.providerReference != null) {
             // An explicit reference is an audited manual transfer.
-            markPaid(payout, request.providerReference.trim())
-            return toResponse(payout)
+            markPaid(lock(payoutId), request.providerReference.trim())
+            return toResponse(lock(payoutId))
         }
 
+        payoutRepository.update(payout.copy(status = PayoutStatus.PROCESSING, reviewedBy = reviewer.id, reviewedAt = Instant.now(clock)))
         val reference = payout.providerReference ?: "PAYOUT-${payout.id}"
         payoutRepository.update(payout.copy(providerReference = reference))
         try {
@@ -157,7 +158,7 @@ class PayoutService(
 
             payoutRepository.update(payout.copy(providerTransferId = transfer.id?.toString()!!))
             when (transfer.status?.lowercase(Locale.ROOT)) {
-                "successful", "success" -> markPaid(payout, reference)
+                "successful", "success" -> markPaid(lock(payoutId), reference)
                 "failed", "cancelled" -> failAndRelease(payout, "Flutterwave rejected the transfer.")
                 else -> {
                     payoutRepository.update(payout.copy(status = PayoutStatus.PROCESSING, failedReason = "Awaiting provider confirmation."))
@@ -177,7 +178,7 @@ class PayoutService(
                 details = mapOf("message" to ex.message),
             )
         }
-        return toResponse(payout)
+        return toResponse(lock(payoutId))
     }
 
     @Transactional
@@ -196,7 +197,7 @@ class PayoutService(
             entityId = payout.id,
             details = mapOf("reason" to reason.trim()),
         )
-        return toResponse(payout)
+        return toResponse(lock(payoutId))
     }
 
     @Transactional
@@ -211,7 +212,7 @@ class PayoutService(
                 val reference = request.providerReference?.trim()
                     ?: payout.providerReference
                     ?: throw ApiException(ErrorCode.BAD_REQUEST, "A transfer reference is required.")
-                markPaid(payout, reference)
+                markPaid(lock(payoutId), reference)
             }
 
             PayoutStatus.FAILED, PayoutStatus.REJECTED -> {
@@ -238,7 +239,7 @@ class PayoutService(
                 "A payout can only be resolved as PAID or FAILED.",
             )
         }
-        return toResponse(payout)
+        return toResponse(lock(payoutId))
     }
 
     @Transactional

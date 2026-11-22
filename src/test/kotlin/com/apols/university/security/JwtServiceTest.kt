@@ -48,10 +48,11 @@ class JwtServiceTest {
     @Test
     fun `issues and parses an access token`() {
         val service = JwtService(properties, Clock.fixed(now, ZoneOffset.UTC))
-        val issued = service.issue(user())
+        val student = user()
+        val issued = service.issue(student)
         val claims = service.parse(issued.token)
 
-        assertEquals(user().id, claims.userId)
+        assertEquals(student.id, claims.userId)
         assertEquals("student@example.cm", claims.email)
         assertEquals(Role.STUDENT, claims.role)
         assertEquals(
